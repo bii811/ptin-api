@@ -4,7 +4,7 @@
 BASE="http://202.123.182.165:8080"
 HASH_KEY="+gw0/BE/9xjGkcsjaVStnbbitwU1YxGqQxuQSR0+cMo="
 
-RESP=$(curl -sS -X POST "http://202.123.182.165:8080/mediate/TaxRIS/issueIndividualTin/ReqTinInfo" \
+RESP=$(curl -sS --connect-timeout 10 -m 30 -X POST "http://202.123.182.165:8080/mediate/TaxRIS/issueIndividualTin/ReqTinInfo" \
   -H "Content-Type: application/json" \
   -d "{
     \"ReqTinInfo\": {

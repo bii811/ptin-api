@@ -1,11 +1,15 @@
 #!/usr/bin/env bash
-# Runs docs/taxris/test_issue_individual_tin3.sh ON the UAT server (SERVER_HOST in .uat.env,
+# Runs docs/taxris/<test script> ON the UAT server (SERVER_HOST in .uat.env,
 # 172.16.0.247) over ssh, so TaxRIS is called from the server's network.
-# Assumes this PC is already connected to the VPN (see vpn-connect.sh); it does not start it.
+# Flow: connect VPN (profile: VPN_PROFILE, see vpn-lib.sh) -> ssh to the server -> run the script there
+# -> disconnect the VPN on exit. Usage: [VPN_PROFILE=koy] ./scripts/run-taxris-test.sh [test_script ...]
 set -euo pipefail
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 ROOT="$DIR/.."
+source "$DIR/vpn-lib.sh"
+# no args: run tin, tin2, tin3 and tin4
+TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(test_issue_individual_tin.sh test_issue_individual_tin2.sh test_issue_individual_tin3.sh test_issue_individual_tin4.sh)
 
 [ -f "$ROOT/.uat.env" ] || { echo "Missing $ROOT/.uat.env" >&2; exit 1; }
 
@@ -15,6 +19,12 @@ SERVER_HOST="$(get SERVER_HOST)"; SERVER_USER="$(get SERVER_USER)"; SERVER_PASSW
 [ -n "$SERVER_HOST" ] && [ -n "$SERVER_USER" ] && [ -n "$SERVER_PASSWORD" ] \
   || { echo "SERVER_HOST/SERVER_USER/SERVER_PASSWORD must be set in .uat.env" >&2; exit 1; }
 
-# The script is streamed to the remote bash's stdin; nothing is copied to the server.
-sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 \
-  "${SERVER_USER}@${SERVER_HOST}" 'bash -s' < "$ROOT/docs/taxris/test_issue_individual_tin3.sh"
+trap vpn_disconnect EXIT INT TERM
+vpn_connect
+
+# Each script is streamed to the remote bash's stdin; nothing is copied to the server.
+for t in "${TESTS[@]}"; do
+  echo "=== $t ==="
+  sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 \
+    "${SERVER_USER}@${SERVER_HOST}" 'bash -s' < "$ROOT/docs/taxris/$t" || echo "$t failed (exit $?)" >&2
+done

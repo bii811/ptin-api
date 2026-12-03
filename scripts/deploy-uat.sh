@@ -15,11 +15,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-# --- VPN (same FortiGate SSL-VPN as scripts/vpn-connect.sh) ---
-VPN_HOST="115.84.65.34:10443"
-VPN_USER="poulim"
-VPN_PASS="pl@123456"     # better: read from env var or a secrets file
-VPN_PID_FILE="/tmp/vpn.pid"
+# --- VPN (profile via VPN_PROFILE, see scripts/vpn-lib.sh) ---
+source "${SCRIPT_DIR}/vpn-lib.sh"
 
 # --- UAT deploy target + app env vars (.uat.env, untracked/never committed) ---
 set -a
@@ -52,27 +49,7 @@ if [ "${1:-}" != "--yes" ]; then
   esac
 fi
 
-cleanup() {
-  echo
-  echo "Disconnecting VPN..."
-  if [ -f "$VPN_PID_FILE" ]; then
-    VPN_PID="$(cat "$VPN_PID_FILE")"
-    if sudo kill "$VPN_PID" 2>/dev/null; then
-      echo "Killed VPN process (pid $VPN_PID)."
-    else
-      echo "No process running for pid $VPN_PID (already down?)."
-    fi
-    rm -f "$VPN_PID_FILE"
-  else
-    if VPN_PID="$(pgrep -x openconnect)"; then
-      sudo kill $VPN_PID
-      echo "Killed openconnect process(es): $VPN_PID"
-    else
-      echo "No openconnect process found."
-    fi
-  fi
-}
-trap cleanup EXIT INT TERM
+trap vpn_disconnect EXIT INT TERM
 
 # 1. Build the image — the Dockerfile's PROFILE build-arg bakes
 # SPRING_PROFILES_ACTIVE=uat as an image ENV.
@@ -80,16 +57,7 @@ echo "Building ${IMAGE}..."
 docker build --build-arg PROFILE=uat -t "$IMAGE" -f "${REPO_ROOT}/Dockerfile" "${REPO_ROOT}"
 
 # 2. Connect VPN if not already up.
-if pgrep -x openconnect >/dev/null 2>&1; then
-  echo "VPN already connected."
-else
-  echo "Connecting to VPN..."
-  echo "$VPN_PASS" | sudo openconnect --background --pid-file="$VPN_PID_FILE" \
-    --protocol=fortinet \
-    --servercert pin-sha256:1V7B8PMKMj+0TM7gJlRciLwI0Qt2M1x9iw4oBU4d4wA= \
-    --user="$VPN_USER" --passwd-on-stdin "$VPN_HOST"
-  sleep 5
-fi
+vpn_connect
 
 # 3. Package image + runtime env, copy to server.
 tr -d '\r' < "${REPO_ROOT}/.uat.env" | grep -v '^SERVER_' > "$LOCAL_ENV"
@@ -156,7 +124,7 @@ if [ -n "$CLEAN_DB" ]; then
 fi
 EOF
 
-# 8. Tail logs until Ctrl+C (then cleanup() disconnects the VPN, step 9).
+# 8. Tail logs until Ctrl+C (then vpn_disconnect drops the VPN, step 9).
 echo "Deployed. Tailing logs (Ctrl+C to stop and disconnect VPN)..."
 sshpass -p "$SERVER_PASSWORD" ssh -o StrictHostKeyChecking=accept-new "${SERVER_USER}@${SERVER_HOST}" \
   "docker logs -f $CONTAINER"

@@ -55,6 +55,12 @@ The Dockerfile uses a BuildKit cache mount for `~/.gradle` (needs BuildKit, the 
 layered-jar extraction so code-only changes only rebuild the last image layer, and runs as non-root `app` with
 `-XX:MaxRAMPercentage=75`.
 
+### VPN profiles
+
+`scripts/vpn-lib.sh` is the one place VPN profiles live (`koy` default, `efiling`), used by `vpn-connect.sh`,
+`deploy-uat.sh` and `test-taxris-issue-individual-tin*.sh`. Switch with `VPN_PROFILE=koy ./scripts/<script>` (or
+`./scripts/vpn-connect.sh koy`). The `koy` password is `VPN_PASS_KOY` in the untracked `.uat.env`.
+
 ### Bruno CLI
 
 `bruno/` is a Bruno (`.bru`) collection: `cd bruno && bru run --env uat --env-var password=<admin pw>` logs in as staff and lists TaxRIS call logs. Envs: `uat` (202.123.177.30:8087), `local`. The collection has one request per endpoint (auth, profile, ptin, tax-declarations, admin), ordered by `seq`; chained vars: `token`, `otpCode`, `registrationToken`, `resetToken`, `applicationId`, `taxDeclarationId`. `userId` (for `profile-update-user`) must be set manually.
