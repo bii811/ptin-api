@@ -8,8 +8,8 @@ set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 ROOT="$DIR/.."
 source "$DIR/vpn-lib.sh"
-# no args: run tin, tin2, tin3 and tin4
-TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(test_issue_individual_tin.sh test_issue_individual_tin2.sh test_issue_individual_tin3.sh test_issue_individual_tin4.sh)
+# no args: run tin, tin2, tin3, tin4 and tin5
+TESTS=("$@"); [ ${#TESTS[@]} -gt 0 ] || TESTS=(test_issue_individual_tin.sh test_issue_individual_tin2.sh test_issue_individual_tin3.sh test_issue_individual_tin4.sh test_issue_individual_tin5.sh)
 
 [ -f "$ROOT/.uat.env" ] || { echo "Missing $ROOT/.uat.env" >&2; exit 1; }
 
