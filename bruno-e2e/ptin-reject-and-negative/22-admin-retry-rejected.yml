@@ -1,0 +1,26 @@
+info:
+  name: admin-retry-rejected
+  type: http
+  seq: 22
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}/retry"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("admin retry rejected", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

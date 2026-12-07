@@ -1,0 +1,8 @@
+name: uat
+variables:
+  - name: baseUrl
+    value: http://202.123.177.30:8087
+  - name: adminUsername
+    value: admin
+  - secret: true
+    name: adminPassword

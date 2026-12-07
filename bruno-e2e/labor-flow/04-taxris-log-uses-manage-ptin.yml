@@ -1,0 +1,30 @@
+info:
+  name: taxris-log-uses-manage-ptin
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/admin/taxris-logs?referenceId={{applicationId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("LABOR is issued through managePTinInformation and the call is audited", function () {
+          expect(res.status).to.equal(200);
+          const rows = res.body.data.content;
+          expect(rows.length).to.be.greaterThan(0);
+          expect(rows[rows.length - 1].functionSource).to.equal("PTIN_APPROVE");
+          expect(rows[rows.length - 1].endpointUrl).to.contain("managePTinInformation");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

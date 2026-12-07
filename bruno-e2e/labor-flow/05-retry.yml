@@ -1,0 +1,33 @@
+info:
+  name: retry
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}/retry"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("retryStatus", res.status);
+    - type: tests
+      code: |-
+        test("retry: 409 once ISSUED, otherwise re-attempts issuance", function () {
+          if (bru.getVar("issuanceStatus") === "ISSUED") {
+          expect(res.status).to.equal(409);
+          } else {
+          expect(res.status).to.equal(200);
+          expect(["ISSUED", "ISSUANCE_FAILED"]).to.include(res.body.data.status);
+          }
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,26 @@
+info:
+  name: register-invalid-mobile
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/register/otp/request"
+  body:
+    type: json
+    data: '{ "mobileNumber": "123" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("register invalid mobile", function () {
+          expect(res.status).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

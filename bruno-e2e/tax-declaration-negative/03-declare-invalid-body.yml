@@ -1,0 +1,29 @@
+info:
+  name: declare-invalid-body
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tax-declarations"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: '{ "invoiceNumber": "INV-E2E" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("declare invalid body", function () {
+          expect(res.status).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

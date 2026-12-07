@@ -1,0 +1,27 @@
+info:
+  name: login-unknown-mobile
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/login/password"
+  body:
+    type: json
+    data: '{ "mobileNumber": "2099999999", "password": "whatever123" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("unknown account gets the same 401 as a wrong password", function () {
+          expect(res.status).to.equal(401);
+          expect(res.body.message).to.equal("Invalid username or password");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,26 @@
+info:
+  name: retry-unknown-id
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tax-declarations/00000000-0000-0000-0000-000000000000/retry"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retry unknown id", function () {
+          expect(res.status).to.equal(404);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

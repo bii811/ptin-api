@@ -63,7 +63,7 @@ layered-jar extraction so code-only changes only rebuild the last image layer, a
 
 ### Bruno CLI
 
-`bruno/` is a Bruno (`.bru`) collection: `cd bruno && bru run --env uat --env-var password=<admin pw>` logs in as staff and lists TaxRIS call logs. Envs: `uat` (202.123.177.30:8087), `local`. The collection has one request per endpoint (auth, profile, ptin, tax-declarations, admin), ordered by `seq`; chained vars: `token`, `otpCode`, `registrationToken`, `resetToken`, `applicationId`, `taxDeclarationId`. `userId` (for `profile-update-user`) must be set manually.
+`bruno/` is a Bruno v4 OpenCollection (YAML, `.yml` + `opencollection.yml`) collection (migrated from legacy `.bru`; `bruno-e2e/` too): `cd bruno && bru run --env uat --env-var password=<admin pw>` logs in as staff and lists TaxRIS call logs. Envs: `uat` (202.123.177.30:8087), `local`. The collection has one request per endpoint (auth, profile, ptin, tax-declarations, admin), ordered by `seq`; chained vars: `token`, `otpCode`, `registrationToken`, `resetToken`, `applicationId`, `taxDeclarationId`. `userId` (for `profile-update-user`) must be set manually.
 
 `bruno-e2e/` is a separate Bruno collection holding the end-to-end test of the new-user flow (register → login →
 profile if incomplete → submit PTIN → admin approve → TaxRIS issuance → user reads TIN):

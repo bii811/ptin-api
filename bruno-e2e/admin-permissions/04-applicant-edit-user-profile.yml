@@ -1,0 +1,29 @@
+info:
+  name: applicant-edit-user-profile
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/profile/users/00000000-0000-0000-0000-000000000000"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: '{ "firstName": "X", "lastName": "Y" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("applicant edit user profile", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

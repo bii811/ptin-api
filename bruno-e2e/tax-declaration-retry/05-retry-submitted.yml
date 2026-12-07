@@ -1,0 +1,31 @@
+info:
+  name: retry-submitted
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tax-declarations/{{declarationId}}/retry"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retry of the FAILED declaration succeeds as the second attempt", function () {
+          expect(res.status).to.equal(200);
+          const d = res.body.data;
+          expect(d.id).to.equal(bru.getVar("declarationId"));
+          expect(d.status).to.equal("SUBMITTED");
+          expect(d.retryCount).to.equal(1);
+          expect(d.retryable).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

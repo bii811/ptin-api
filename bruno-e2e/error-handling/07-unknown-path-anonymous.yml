@@ -1,0 +1,23 @@
+info:
+  name: unknown-path-anonymous
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/does-not-exist"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("anonymous callers still get 401 for unknown paths", function () {
+          expect(res.status).to.equal(401);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

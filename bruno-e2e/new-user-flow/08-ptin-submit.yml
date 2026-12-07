@@ -1,0 +1,48 @@
+info:
+  name: ptin-submit
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "ptinType": "INDIVIDUAL",
+        "givenName": "E2e",
+        "familyName": "Tester",
+        "gender": "M",
+        "nationality": "LA",
+        "birthDay": "19900101",
+        "hpNo": "0{{mobileNumber}}",
+        "email": "e2e@example.com",
+        "pubOffiYn": "N",
+        "indBusnOprYn": "N",
+        "pvtCoEmpYn": "N",
+        "divdIncYn": "N",
+        "rentIncYn": "N"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.status === 201) bru.setVar("applicationId", res.body.data.id);
+    - type: tests
+      code: |-
+        test("application pending approval", function () {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.status).to.equal("PENDING_APPROVAL");
+          expect(res.body.data.tin).to.equal(null);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

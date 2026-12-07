@@ -1,0 +1,26 @@
+info:
+  name: admin-approve-rejected
+  type: http
+  seq: 21
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}/approve"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("admin approve rejected", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

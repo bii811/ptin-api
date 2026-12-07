@@ -1,0 +1,29 @@
+info:
+  name: ptin-list-mine
+  type: http
+  seq: 12
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/ptin/applications/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("user sees the issued application with the same TIN", function () {
+          expect(res.status).to.equal(200);
+          const app = res.body.data.find(a => a.id === bru.getVar("applicationId"));
+          expect(app.status).to.equal("ISSUED");
+          expect(app.tin).to.equal(bru.getVar("tin"));
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

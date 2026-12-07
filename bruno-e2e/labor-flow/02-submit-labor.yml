@@ -1,0 +1,50 @@
+info:
+  name: submit-labor
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "ptinType": "LABOR",
+        "givenName": "E2e",
+        "familyName": "Tester",
+        "gender": "M",
+        "nationality": "LA",
+        "birthDay": "19900101",
+        "hpNo": "0{{mobileNumber}}",
+        "email": "e2e@example.com",
+        "pubOffiYn": "N",
+        "indBusnOprYn": "N",
+        "pvtCoEmpYn": "N",
+        "divdIncYn": "N",
+        "rentIncYn": "N",
+        "laboId": "{{laboId}}"
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("laboId", "E2E" + String(Math.floor(Math.random() * 1e8)).padStart(8, "0"));
+    - type: after-response
+      code: if (res.status === 201) bru.setVar("applicationId", res.body.data.id);
+    - type: tests
+      code: |-
+        test("submit labor", function () {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.status).to.equal("PENDING_APPROVAL");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

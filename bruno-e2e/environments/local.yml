@@ -1,0 +1,8 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://localhost:8080
+  - name: adminUsername
+    value: admin
+  - secret: true
+    name: adminPassword

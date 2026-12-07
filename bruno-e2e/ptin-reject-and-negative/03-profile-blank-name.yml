@@ -1,0 +1,29 @@
+info:
+  name: profile-blank-name
+  type: http
+  seq: 3
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/profile/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: '{ "firstName": "", "lastName": "" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("profile blank name", function () {
+          expect(res.status).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

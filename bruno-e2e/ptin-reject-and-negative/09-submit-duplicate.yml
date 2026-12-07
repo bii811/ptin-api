@@ -1,0 +1,44 @@
+info:
+  name: submit-duplicate
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "ptinType": "INDIVIDUAL",
+        "givenName": "E2e",
+        "familyName": "Tester",
+        "gender": "M",
+        "nationality": "LA",
+        "birthDay": "19900101",
+        "hpNo": "0{{mobileNumber}}",
+        "email": "e2e@example.com",
+        "pubOffiYn": "N",
+        "indBusnOprYn": "N",
+        "pvtCoEmpYn": "N",
+        "divdIncYn": "N",
+        "rentIncYn": "N"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("second application for the same user is refused", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

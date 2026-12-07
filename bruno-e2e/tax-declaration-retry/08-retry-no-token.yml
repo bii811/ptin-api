@@ -1,0 +1,23 @@
+info:
+  name: retry-no-token
+  type: http
+  seq: 8
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tax-declarations/{{declarationId}}/retry"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("retry no token", function () {
+          expect(res.status).to.equal(401);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

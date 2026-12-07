@@ -1,0 +1,54 @@
+info:
+  name: declare-ok
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/tax-declarations"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "invoiceNumber": "{{okInvoice}}",
+        "invoiceDate": "20260101",
+        "saleCount": "1",
+        "supplyAmount": "100",
+        "vatAmount": "10",
+        "saleAmount": "110",
+        "items": [
+          {
+            "hsCode": "8517",
+            "hsName": "Telephone sets",
+            "saleCount": "1",
+            "unitSale": "EA",
+            "unitSaleAmount": "100",
+            "supplyAmount": "100",
+            "exciseAmount": "0",
+            "vatAmount": "10",
+            "saleAmount": "110"
+          }
+        ]
+      }
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("okInvoice", "E2E-OK-" + String(Math.floor(Math.random() * 1e8)).padStart(8, "0"));
+    - type: tests
+      code: |-
+        test("accepted declaration is SUBMITTED and not retryable", function () {
+          expect(res.status).to.equal(201);
+          expect(res.body.data.status).to.equal("SUBMITTED");
+          expect(res.body.data.retryable).to.equal(false);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,29 @@
+info:
+  name: login-admin
+  type: http
+  seq: 9
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/login/password"
+  body:
+    type: json
+    data: '{ "username": "{{adminUsername}}", "password": "{{adminPassword}}" }'
+
+runtime:
+  scripts:
+    - type: after-response
+      code: if (res.status === 200) bru.setVar("adminToken", res.body.data.accessToken);
+    - type: tests
+      code: |-
+        test("logged in as staff", function () {
+          expect(res.status).to.equal(200);
+          expect(bru.getVar("adminToken")).to.be.a("string");
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

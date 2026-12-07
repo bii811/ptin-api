@@ -1,0 +1,29 @@
+info:
+  name: applicant-reject
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}/reject"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: '{ "reason": "nope" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("applicant reject", function () {
+          expect(res.status).to.equal(403);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

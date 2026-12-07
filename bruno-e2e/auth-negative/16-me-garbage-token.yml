@@ -1,0 +1,28 @@
+info:
+  name: me-garbage-token
+  type: http
+  seq: 16
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/auth/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{garbageToken}}
+
+runtime:
+  scripts:
+    - type: before-request
+      code: bru.setVar("garbageToken", "not.a.jwt");
+    - type: tests
+      code: |-
+        test("me garbage token", function () {
+          expect(res.status).to.equal(401);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

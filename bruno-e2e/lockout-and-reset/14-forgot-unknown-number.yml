@@ -1,0 +1,27 @@
+info:
+  name: forgot-unknown-number
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/forgot-password/otp/request"
+  body:
+    type: json
+    data: '{ "mobileNumber": "2099999999" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("unknown number gets the generic success (no account enumeration)", function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.success).to.equal(true);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

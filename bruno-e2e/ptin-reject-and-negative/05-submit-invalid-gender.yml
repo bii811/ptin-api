@@ -1,0 +1,44 @@
+info:
+  name: submit-invalid-gender
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+  body:
+    type: json
+    data: |-
+      {
+        "ptinType": "INDIVIDUAL",
+        "givenName": "E2e",
+        "familyName": "Tester",
+        "gender": "X",
+        "nationality": "LA",
+        "birthDay": "19900101",
+        "hpNo": "0{{mobileNumber}}",
+        "email": "e2e@example.com",
+        "pubOffiYn": "N",
+        "indBusnOprYn": "N",
+        "pvtCoEmpYn": "N",
+        "divdIncYn": "N",
+        "rentIncYn": "N"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("submit invalid gender", function () {
+          expect(res.status).to.equal(400);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

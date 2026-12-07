@@ -1,0 +1,28 @@
+info:
+  name: audit-log-two-attempts
+  type: http
+  seq: 9
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/admin/taxris-logs?referenceId={{declarationId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{adminToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("both attempts are in the TaxRIS audit log with attempt numbers 1 and 2", function () {
+          expect(res.status).to.equal(200);
+          const rows = res.body.data.content.filter(r => r.functionSource === "TAX_DECLARATION_SUBMIT");
+          expect(rows.map(r => r.attemptNo).sort()).to.deep.equal([1, 2]);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,63 @@
+info:
+  name: ptin-update
+  type: http
+  seq: 22
+
+http:
+  method: PUT
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}"
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
+  body:
+    type: json
+    data: |-
+      {
+        "ptinType": "INDIVIDUAL",
+        "laboId": "",
+        "givenName": "Somsy",
+        "familyName": "Vongphachan",
+        "gender": "M",
+        "nationality": "LA",
+        "birthDay": "19900101",
+        "individualId": "",
+        "individualIdType": "",
+        "familyBookIssuancePlace": "",
+        "telNo": "",
+        "hpNo": "02012345678",
+        "faxNo": "",
+        "email": "somsy@example.com",
+        "addrSeqNo": "",
+        "unitNo": "",
+        "roadNm": "",
+        "houNo": "",
+        "pboxNo": "",
+        "pubOffiYn": "N",
+        "indBusnOprYn": "N",
+        "pvtCoEmpYn": "N",
+        "etcJobCont": "",
+        "workTin": "",
+        "workAddrSeqNo": "",
+        "workUnitNo": "",
+        "workRoadNm": "",
+        "workHouNo": "",
+        "srlAmt": "",
+        "divdIncYn": "N",
+        "rentIncYn": "N",
+        "etcIncCont": "",
+        "bankAccNo": "",
+        "soSeNo": ""
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

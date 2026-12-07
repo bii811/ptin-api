@@ -1,0 +1,27 @@
+info:
+  name: list-mine-empty
+  type: http
+  seq: 6
+
+http:
+  method: GET
+  url: "{{baseUrl}}/api/v1/tax-declarations/me"
+  headers:
+    - name: Authorization
+      value: Bearer {{userToken}}
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("list mine empty", function () {
+          expect(res.status).to.equal(200);
+          expect(res.body.data).to.be.an("array").that.is.empty;
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

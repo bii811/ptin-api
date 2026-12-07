@@ -1,0 +1,26 @@
+info:
+  name: register-already-registered
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/auth/register/otp/request"
+  body:
+    type: json
+    data: '{ "mobileNumber": "{{mobileNumber}}" }'
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("register already registered", function () {
+          expect(res.status).to.equal(409);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

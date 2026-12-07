@@ -1,0 +1,24 @@
+info:
+  name: ptin-approve
+  type: http
+  seq: 23
+
+http:
+  method: POST
+  url: "{{baseUrl}}/api/v1/ptin/applications/{{applicationId}}/approve"
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
