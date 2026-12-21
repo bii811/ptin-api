@@ -99,6 +99,42 @@ Only `GET /ptin/applications/search` is paged. Query params `page` (0-based), `s
 
 `SUPERADMIN` inherits `ADMIN` (role hierarchy), so it passes every admin check. Staff sign in with `{username, password}` (seeded usernames `superadmin` / `admin`, no mobile number, no OTP); temporary passwords apply to applicants only.
 
+### Endpoint index
+
+All paths are under `/api/v1`. "Authenticated" means any signed-in role.
+
+| # | Method | Path | Access | Purpose |
+|---|---|---|---|---|
+| 1 | POST | `/auth/register/otp/request` | Public | Request registration OTP |
+| 2 | POST | `/auth/register/otp/verify` | Public | Verify OTP, get registration token |
+| 3 | POST | `/auth/register/complete` | Public (flow token) | Set password, create applicant |
+| 4 | POST | `/auth/login/password` | Public | Login by mobile, TIN or staff username |
+| 5 | POST | `/auth/forgot-password/otp/request` | Public | Request reset OTP |
+| 6 | POST | `/auth/forgot-password/otp/verify` | Public | Verify OTP, get reset token |
+| 7 | POST | `/auth/forgot-password/reset` | Public (flow token) | Reset password |
+| 8 | POST | `/auth/password` | Authenticated | Change password |
+| 9 | GET | `/auth/me` | Authenticated | Current user |
+| 10 | GET | `/profile/me` | Authenticated | Own profile |
+| 11 | PUT | `/profile/me` | Authenticated | Update own profile |
+| 12 | PUT | `/profile/users/{userId}` | Admin | Edit a user's profile |
+| 13 | POST | `/ptin/applications` | Authenticated | Submit PTIN application |
+| 14 | GET | `/ptin/applications/me` | Authenticated | List own applications |
+| 15 | GET | `/ptin/applications/{id}` | Authenticated (own only for applicants) | Get one application |
+| 16 | GET | `/ptin/applications` | Admin | List applications |
+| 17 | GET | `/ptin/applications/search` | Admin | Search applications |
+| 18 | PUT | `/ptin/applications/{id}` | Admin | Edit application (pending or issuance-failed only) |
+| 19 | POST | `/ptin/applications/{id}/approve` | Admin | Approve and trigger TaxRIS issuance |
+| 20 | POST | `/ptin/applications/{id}/reject` | Admin | Reject application |
+| 21 | POST | `/ptin/applications/{id}/retry` | Admin | Retry failed issuance |
+| 22 | POST | `/tax-declarations` | Authenticated | Declare tax (needs an issued PTIN) |
+| 23 | POST | `/tax-declarations/{id}/retry` | Owner | Retry failed or unknown declaration |
+| 24 | GET | `/tax-declarations/me` | Authenticated | List own declarations |
+| 25 | GET | `/tax-declarations/{id}` | Authenticated (own) | Get one declaration |
+| 26 | POST | `/admin/users/temporary-password` | Admin | Issue a temporary password for an applicant |
+| 27 | GET | `/admin/taxris-logs` | Admin | TaxRIS call audit logs |
+
+Also public: `/actuator/health`.
+
 ## 3. Authentication (summary)
 
 Full details, error tables and cURL/TypeScript samples: [auth-api-integration.md](auth-api-integration.md).
